@@ -1,7 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
+import { randomBytes } from 'crypto';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'hymn-secret-change-in-production';
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET must be set in production');
+}
+if (!process.env.JWT_SECRET) {
+  console.warn('JWT_SECRET is not set: using a random one, so logins reset when the server restarts');
+}
+const JWT_SECRET = process.env.JWT_SECRET || randomBytes(32).toString('hex');
 
 export interface AuthRequest extends Request {
   userId?: number;
