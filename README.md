@@ -83,7 +83,7 @@ pnpm start
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `3001` | Server port |
-| `JWT_SECRET` | dev-only value | JWT signing secret (required in production) |
+| `JWT_SECRET` | random per start | JWT signing secret (required when `NODE_ENV=production`) |
 | `SPOTIFY_CLIENT_ID` | none | Spotify app ID (needed for playlist import) |
 | `SPOTIFY_CLIENT_SECRET` | none | Spotify app secret (needed for playlist import) |
 
