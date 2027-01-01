@@ -4,8 +4,8 @@ import type { SearchResult } from '../types.js';
 
 export const spotifyRouter: RouterType = Router();
 
-const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID || '3e4b7620ae86466889b2335c97221fc8';
-const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET || 'c60d8e30d99744b09e9ed35487c62768';
+const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
+const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 
 // Cached access token
 let cachedToken: { token: string; expiresAt: number } | null = null;
@@ -95,6 +95,11 @@ async function fetchSpotifyPlaylist(playlistId: string): Promise<{ name: string;
 
 // POST /api/spotify/import — Import a Spotify playlist
 spotifyRouter.post('/import', async (req, res) => {
+  if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET) {
+    res.status(503).json({ error: 'Spotify import is not configured on this server' });
+    return;
+  }
+
   const { url } = req.body;
   if (!url || typeof url !== 'string') {
     res.status(400).json({ error: 'Spotify playlist URL is required' });

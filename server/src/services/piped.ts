@@ -1,15 +1,17 @@
 import type { SearchResult } from '../types.js';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 
-const execAsync = promisify(exec);
+// execFile passes arguments directly, without a shell, so user input can't run commands
+const execFileAsync = promisify(execFile);
 
 // ── Search via yt-dlp (reliable, no scraping breakage) ──
 
 export async function searchTracks(query: string): Promise<SearchResult[]> {
   try {
-    const { stdout } = await execAsync(
-      `yt-dlp "ytsearch5:${query.replace(/"/g, '\\"')}" --flat-playlist --dump-json --no-warnings --no-cache-dir`,
+    const { stdout } = await execFileAsync(
+      'yt-dlp',
+      ['--flat-playlist', '--dump-json', '--no-warnings', '--no-cache-dir', '--', `ytsearch5:${query}`],
       { timeout: 15000, maxBuffer: 1024 * 1024 }
     );
 
@@ -148,8 +150,13 @@ export async function getStreamInfo(videoId: string) {
 
   // Fallback: try yt-dlp (may work on some server IPs)
   try {
-    const { stdout } = await execAsync(
-      `yt-dlp -f "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio" --dump-json --no-download --no-warnings --no-cache-dir "https://www.youtube.com/watch?v=${videoId}"`,
+    const { stdout } = await execFileAsync(
+      'yt-dlp',
+      [
+        '-f', 'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio',
+        '--dump-json', '--no-download', '--no-warnings', '--no-cache-dir',
+        '--', `https://www.youtube.com/watch?v=${videoId}`,
+      ],
       { timeout: 30000, maxBuffer: 1024 * 1024 }
     );
 
@@ -186,8 +193,9 @@ export async function getTrending(): Promise<SearchResult[]> {
 
   for (const source of sources) {
     try {
-      const { stdout } = await execAsync(
-        `yt-dlp --flat-playlist --dump-json --no-warnings --no-cache-dir "${source}"`,
+      const { stdout } = await execFileAsync(
+        'yt-dlp',
+        ['--flat-playlist', '--dump-json', '--no-warnings', '--no-cache-dir', '--', source],
         { timeout: 30000, maxBuffer: 1024 * 1024 }
       );
 
